@@ -1,0 +1,4 @@
+# plain sources stay local; only the encrypted bundle (enc/) is published
+/m/
+/hanafubuki.lua
+/jjc/

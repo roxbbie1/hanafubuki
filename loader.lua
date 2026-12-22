@@ -94,6 +94,8 @@ if not bundle.ok then
 	return
 end
 HUB.key, HUB.loaderUrl = key, BASE .. "/l"
+-- the key server says which kind of key this is; a reply without a tier counts as premium so paid users are never locked out
+HUB.premium = bundle.tier ~= "free"
 
 -- A module that yields or requires game code can leave this thread without the Plugin capability,
 -- and the next module then cannot touch the menu under CoreGui. Put the identity back between steps.

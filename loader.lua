@@ -95,6 +95,20 @@ if not bundle.ok then
 end
 HUB.key, HUB.loaderUrl = key, BASE .. "/l"
 
+-- A module that yields or requires game code can leave this thread without the Plugin capability,
+-- and the next module then cannot touch the menu under CoreGui. Put the identity back between steps.
+local setIdentity = setthreadidentity or setidentity or set_thread_identity
+local getIdentity = getthreadidentity or getidentity or get_thread_identity
+if setIdentity then pcall(setIdentity, 8) end
+local expected = getIdentity and getIdentity()
+local function restoreIdentity(after)
+	if getIdentity and getIdentity() ~= expected then
+		warn("[Hanafubuki] thread identity changed from " .. tostring(expected) .. " to " .. tostring(getIdentity()) .. " after " .. after)
+	end
+	if setIdentity then pcall(setIdentity, 8) end
+end
+local previous = "download"
+
 for _, name in bundle.order do
 	local src = bundle.mods[name]
 	if type(src) ~= "string" or #src < 20 then
@@ -108,6 +122,8 @@ for _, name in bundle.order do
 		unload()
 		return
 	end
+	restoreIdentity(previous)
+	previous = name
 	local okRun, res = pcall(fn, HUB)
 	if not okRun then
 		showError(name, res)
@@ -121,6 +137,7 @@ for _, name in bundle.order do
 end
 
 -- label refresh loop and start
+restoreIdentity(previous)
 local notify = HUB.notify
 task.spawn(function()
 	while HUB.st.alive do
@@ -129,6 +146,7 @@ task.spawn(function()
 	end
 end)
 pcall(HUB.reset.resume)
+restoreIdentity("resume")
 notify(HUB.HUB_NAME .. " v" .. HUB.HUB_VERSION .. " loaded. " .. tostring(HUB.S.menuKey) .. " hides the window.")
 if env.HanafubukiNoIntro then
 	HUB.st.introActive = false

@@ -1,0 +1,4 @@
+ninja=warn
+jjc=on
+space=on
+apl=on
